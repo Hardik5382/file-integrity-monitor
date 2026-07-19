@@ -14,7 +14,7 @@ The tool creates a trusted SHA-256 baseline for a directory and later compares t
 - Detects deleted files
 - Reports unchanged files
 - Generates timestamped JSON reports
-- Returns an exit code for automation
+- Returns exit codes for automation
 
 ## Project Structure
 
@@ -26,39 +26,48 @@ file-integrity-monitor/
 └── test_files/
     ├── config.txt
     └── notes.txt
+```
 
 ## Requirements
-Python 3.10 or later
-No third-party Python packages required
 
+- Python 3.10 or later
+- No third-party Python packages required
 
 ## Usage
-Create a baseline
 
-```
+### Create a baseline
+
+```bash
 python3 fim.py create test_files
-
 ```
+
 Create a baseline at a custom location:
-```
-python3 fim.py create test_files --output baseline.json
 
+```bash
+python3 fim.py create test_files --output baseline.json
 ```
-Check file integrity
-```
+
+### Check file integrity
+
+```bash
 python3 fim.py check test_files
 ```
+
 Specify a baseline file:
-```
+
+```bash
 python3 fim.py check test_files --baseline baseline.json
 ```
-Generate a JSON report
-```
+
+### Generate a JSON report
+
+```bash
 python3 fim.py check test_files --report-directory reports
 ```
-Example Detection
 
-```
+## Example Detection
+
+```text
 ========== FILE INTEGRITY RESULTS ==========
 [ADDED]     backdoor.txt
 [MODIFIED]  config.txt
@@ -71,19 +80,19 @@ Deleted:   1
 Unchanged: 0
 
 [!] Integrity changes detected.
-
 ```
 
-Exit Codes
-```
-0   No integrity changes detected
-1   Integrity changes detected or an application error occurred
-130 Operation cancelled by the user
+## Exit Codes
 
-```
+| Exit code | Meaning |
+|---|---|
+| `0` | No integrity changes detected |
+| `1` | Integrity changes detected or an application error occurred |
+| `130` | Operation cancelled by the user |
 
-How It Works
-```
+## How It Works
+
+```text
 Directory
    |
    v
@@ -102,47 +111,33 @@ Future scan and comparison
    +--> Modified
    +--> Deleted
    +--> Unchanged
-
-```
-Security Notes
-
 ```
 
-A file integrity monitor detects changes but does not determine whether every change is malicious.
+## Security Notes
+
+A file integrity monitor detects changes, but it does not determine whether every change is malicious.
 
 The baseline must be created from a trusted system state. An attacker who can modify both the monitored files and the baseline may be able to hide changes.
 
 For stronger protection, production deployments should:
 
-store the baseline separately from the monitored directory
-restrict baseline write permissions
-digitally sign or authenticate baseline files
-forward reports to a separate logging system
-run checks using a dedicated low-privilege account
-```
-Educational Purpose
-```
+- Store the baseline separately from the monitored directory
+- Restrict baseline write permissions
+- Digitally sign or authenticate baseline files
+- Forward reports to a separate logging system
+- Run checks using a dedicated low-privilege account
+
+## Limitations
+
+- The tool detects file-content changes but does not identify who made the change
+- File metadata changes are not currently monitored
+- The baseline is stored as unsigned JSON
+- Real-time monitoring is not currently implemented
+
+## Educational Purpose
 
 This project was created as part of a practical cybersecurity learning portfolio.
-```
 
-Save and exit.
+## Author
 
-## 3. Check the project files
-```
-bash
-find . -maxdepth 3 -type f | sort
-```
-You should see approximately:
-
-```
-./.gitignore
-./README.md
-./fim.py
-./test_files/config.txt
-./test_files/notes.txt
-```
-Generated files such as baseline.json and files under reports/ may still exist locally, but Git will ignore them.
-
-##  Author 
 Hardik Patel
